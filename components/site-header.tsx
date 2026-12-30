@@ -34,7 +34,7 @@ function ThemeToggle() {
   )
 }
 
-export function SiteHeader({ current }: { current?: "projects" }) {
+export function SiteHeader({ current }: { current?: "projects" | "blog" }) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
@@ -52,6 +52,9 @@ export function SiteHeader({ current }: { current?: "projects" }) {
       <nav>
         <Link href="/projects" aria-current={current === "projects" ? "page" : undefined}>
           Projects
+        </Link>
+        <Link href="/blog" aria-current={current === "blog" ? "page" : undefined}>
+          Blog
         </Link>
         <Link href="/#about">About</Link>
         <Link href="/#github">GitHub</Link>

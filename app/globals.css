@@ -503,3 +503,6 @@ h1,h2,h3{color:var(--anatomy-strong);font-weight:500;margin:0;text-wrap:balance}
 .article-toc-progress{margin:12px 0 0;color:var(--anatomy-muted);font:9px var(--anatomy-mono);letter-spacing:.02em}
 @media(max-width:900px){.article-layout{grid-template-columns:minmax(0,1fr) 165px;gap:24px}}
 @media(max-width:700px){.article-layout{grid-template-columns:minmax(0,1fr);gap:18px}.article-toc{position:relative;top:auto;order:-1;max-height:none;padding:10px 12px;background:var(--btn);box-shadow:0 0 0 1px var(--rule)}.article-toc nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}.toc-link{font-size:11px}.toc-link[data-level="3"]{padding-left:11px}.article-toc-progress{margin-top:8px}}
+
+/* Related articles */
+.related-posts{display:grid;gap:16px;padding:24px 0 8px;border-top:1px solid var(--rule)}.related-post-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.related-post{display:grid;align-content:start;gap:9px;padding:14px;background:var(--btn);box-shadow:0 0 0 1px var(--rule)}.related-post h3{font-size:16px;line-height:1.4;letter-spacing:-.015em}.related-post h3 a{color:var(--anatomy-strong);text-decoration:none}.related-post h3 a:hover{text-decoration:underline;text-underline-offset:3px}.related-post p{margin:0;color:var(--anatomy-text);font-size:13px;line-height:1.55}

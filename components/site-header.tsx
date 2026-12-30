@@ -53,7 +53,7 @@ export function SiteHeader({ current }: { current?: "projects" | "blog" }) {
         <Link href="/projects" aria-current={current === "projects" ? "page" : undefined}>
           Projects
         </Link>
-        <Link href="/#about">About</Link>
+        <Link href="/blog" aria-current={current === "blog" ? "page" : undefined}>\n          Blog\n        </Link>\n        <Link href="/#about">About</Link>
         <Link href="/#github">GitHub</Link>
         <ThemeToggle />
       </nav>

@@ -31,36 +31,11 @@ function safeUrl(value: string) {
   } catch { return null }
 }
 
-function SafeHtml({ html }: { html: string }) {
-  const allowedTags = new Set(["p", "strong", "em", "b", "i", "code", "pre", "ul", "ol", "li", "a", "span", "div", "blockquote", "br", "hr", "h3"])
-  const cleaned = html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<(script|style|iframe|object|embed|form|svg|math)\b[\s\S]*?<\/\1\s*>/gi, "")
-    .replace(/<(script|style|iframe|object|embed|form|svg|math)\b[^>]*\/?>/gi, "")
-    .replace(/<\/?([a-z][a-z0-9-]*)\b([^>]*)>/gi, (match, rawName: string, rawAttrs: string) => {
-      const name = rawName.toLowerCase()
-      if (!allowedTags.has(name)) return ""
-      if (match.startsWith("</")) return \`</\${name}>\`
-      const attrs: string[] = []
-      if (name === "a") {
-        const href = rawAttrs.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i)
-        const target = rawAttrs.match(/\\btarget\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i)
-        const safe = href ? safeUrl(href[1] || href[2] || href[3] || "") : null
-        if (safe) attrs.push(\`href="\${safe.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"\`)
-        if (target && (target[1] || target[2] || target[3]) === "_blank") attrs.push('target="_blank"', 'rel="noopener noreferrer"')
-      }
-      if (name === "span" || name === "div") {
-        const cls = rawAttrs.match(/\\bclass\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)
-        if (cls) {
-          const value = (cls[1] || cls[2] || "").split(/\\s+/).filter((item) => /^[a-zA-Z0-9_-]{1,32}$/.test(item)).slice(0, 5).join(" ")
-          if (value) attrs.push(\`class="\${value}"\`)
-        }
-      }
-      return \`<\${name}\${attrs.length ? " " + attrs.join(" ") : ""}>\`
-    })
-  return <div className="html-embed" dangerouslySetInnerHTML={{ __html: cleaned }} />
+function TrustedHtml({ html }: { html: string }) {
+  // Article snippets are trusted repository-authored content, not user submissions.
+  // This permits authored style blocks and inline SVG; never paste untrusted HTML or scripts.
+  return <div className="html-embed" dangerouslySetInnerHTML={{ __html: html }} />
 }
-
 function Diagram({ block }: { block: Extract<BlogBlock, { type: "diagram" }> }) {
   if (block.variant === "isometric") {
     return <figure className="blog-figure iso-diagram"><div className="iso-plate"><div className="iso-plate-corners"><span className="iso-plate-corner" data-corner="fig">FIG. {String(block.nodes.length).padStart(2, "0")}</span><span className="iso-plate-corner" data-corner="title">SYSTEM MAP</span><span className="iso-plate-corner" data-corner="hint">ISOMETRIC VIEW</span></div><svg className="iso-svg" viewBox="0 0 640 300" role="img" aria-label={block.title}>{block.nodes.map((node, i) => { const x = 95 + i * (450 / Math.max(1, block.nodes.length - 1)); const y = 120 + (i % 2) * 48; return <g key={node.id} transform={`translate(${x} ${y})`}><path d="M0 22 65 -15 130 22 65 60Z" className="iso-shade" data-shade="1"/><path d="M0 22 65 60V116L0 78Z" className="iso-shade" data-shade="0"/><path d="m65 60 65-38v56l-65 38Z" className="iso-shade" data-shade="2"/><path d="m0 22 65-37 65 37-65 38Z" className="iso-top"/><path d="M0 22 65 60l65-38M65 60v56" className="iso-line" data-tone="hi"/><text x="65" y="12" textAnchor="middle" className="iso-face-text" data-tone="hi" fontSize="12">{node.label}</text><text x="65" y="137" textAnchor="middle" className="iso-face-text" fontSize="10">{node.detail || ""}</text></g> })}</svg></div>{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
@@ -78,18 +53,17 @@ function SvgGraphic({ block }: { block: Extract<BlogBlock, { type: "svg" }> }) {
 function VideoEmbed({ block }: { block: Extract<BlogBlock, { type: "video" }> }) {
   const src = safeUrl(block.src)
   if (!src) return null
-  let embedSrc: string | null = null
-  try {
-    const url = new URL(src)
-    if (url.hostname === "youtu.be") embedSrc = `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`
-    if (url.hostname === "youtube.com" || url.hostname === "www.youtube.com") { if (url.pathname === "/watch") embedSrc = `https://www.youtube-nocookie.com/embed/${url.searchParams.get("v") || ""}`; if (url.pathname.startsWith("/embed/")) embedSrc = `https://www.youtube-nocookie.com${url.pathname}` }
-    if (url.hostname === "vimeo.com" && /^\/\d+$/.test(url.pathname)) embedSrc = `https://player.vimeo.com/video/${url.pathname.slice(1)}`
-    if (url.hostname === "player.vimeo.com" && url.pathname.startsWith("/video/")) embedSrc = src
-  } catch {}
-  const isVideo = /\.(mp4|webm)(?:$|\?)/i.test(src)
-  return <figure className="blog-figure video-figure">{embedSrc ? <div className="video-frame"><iframe src={embedSrc} title={block.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : isVideo ? <video controls preload="metadata" playsInline src={src}>{block.title}</video> : null}{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
+  const isCloudinary = (() => {
+    try { return new URL(src).hostname === "res.cloudinary.com" } catch { return false }
+  })()
+  const isDirectVideo = /\\.(mp4|webm|mov|m4v)(?:$|\\?)/i.test(src) || isCloudinary
+  return <figure className="blog-figure video-figure">
+    {isDirectVideo
+      ? <video controls preload="metadata" playsInline src={src} aria-label={block.title}>{block.title}</video>
+      : <a className="blog-video-link" href={src} target="_blank" rel="noopener noreferrer">Watch “{block.title}” on the video host ↗</a>}
+    {block.caption && <figcaption>{block.caption}</figcaption>}
+  </figure>
 }
-
 function ContentBlock({ block }: { block: BlogBlock }) {
   switch (block.type) {
     case "p": return <p>{block.text}</p>
@@ -97,7 +71,7 @@ function ContentBlock({ block }: { block: BlogBlock }) {
     case "h3": return <h3>{block.text}</h3>
     case "image": { const src = safeUrl(block.src); return src ? <figure className="blog-figure"><img src={src} alt={block.alt} width={block.width || 1200} height={block.height || 800} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null }
     case "video": return <VideoEmbed block={block} />
-    case "html": return <figure className="blog-figure"><SafeHtml html={block.html} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
+    case "html": return <figure className="blog-figure"><TrustedHtml html={block.html} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
     case "diagram": return <Diagram block={block} />
     case "svg": return <SvgGraphic block={block} />
   }

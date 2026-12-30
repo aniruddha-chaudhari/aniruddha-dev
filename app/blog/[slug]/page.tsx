@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { BlogReadingLayout } from "@/components/blog-reading-layout"
-import { formatPostDate, posts, type BlogBlock } from "@/lib/blog"
+import { formatPostDate, getRelatedPosts, posts, type BlogBlock } from "@/lib/blog"
 import { SITE } from "@/lib/site"
 
 type Params = { slug: string }
@@ -97,11 +97,12 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
   const { slug } = await params
   const post = findPost(slug)
   if (!post) notFound()
+  const relatedPosts = getRelatedPosts(post)
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title,
     description: post.excerpt, datePublished: new Date(post.date + "T00:00:00Z").toISOString(),
     dateModified: new Date(post.date + "T00:00:00Z").toISOString(), mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
     author: { "@type": "Person", name: SITE.name, url: SITE.url }, publisher: { "@type": "Person", name: SITE.name }, keywords: post.tags,
   }
-  return <><SiteHeader current="blog" /><main id="top"><article className="article"><Link className="back" href="/blog">← All writing</Link><header className="article-head"><div className="blog-meta"><span>{post.category}</span><span>·</span><time dateTime={post.date}>{formatPostDate(post.date)}</time><span>·</span><span>{post.readingTime}</span></div><h1>{post.title}</h1><p className="article-deck">{post.excerpt}</p><ul className="blog-tags">{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></header><BlogReadingLayout headings={post.content.flatMap((block) => block.type === "section" || block.type === "subsection" ? [{ id: block.id, title: block.title, level: block.type === "section" ? 2 as const : 3 as const }] : [])}>{post.content.map((block, index) => <ContentBlock key={index} block={block} />)}</BlogReadingLayout><footer className="article-end"><span>Thanks for reading.</span><Link className="link" href="/blog">More writing →</Link></footer><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /></article></main><SiteFooter /></>
+  return <><SiteHeader current="blog" /><main id="top"><article className="article"><Link className="back" href="/blog">← All writing</Link><header className="article-head"><div className="blog-meta"><span>{post.category}</span><span>·</span><time dateTime={post.date}>{formatPostDate(post.date)}</time><span>·</span><span>{post.readingTime}</span></div><h1>{post.title}</h1><p className="article-deck">{post.excerpt}</p><ul className="blog-tags">{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></header><BlogReadingLayout headings={post.content.flatMap((block) => block.type === "section" || block.type === "subsection" ? [{ id: block.id, title: block.title, level: block.type === "section" ? 2 as const : 3 as const }] : [])}>{post.content.map((block, index) => <ContentBlock key={index} block={block} />)}</BlogReadingLayout>{relatedPosts.length > 0 && <section className="related-posts" aria-labelledby="related-posts-title"><div className="block-head"><h2 id="related-posts-title">Related writing</h2><span className="count">{relatedPosts.length} ARTICLES</span></div><div className="related-post-list">{relatedPosts.map((related) => <article className="related-post" key={related.slug}><div className="blog-meta"><span>{related.category}</span><span>·</span><time dateTime={related.date}>{formatPostDate(related.date)}</time><span>·</span><span>{related.readingTime}</span></div><h3><Link href={`/blog/${related.slug}`}>{related.title}</Link></h3><p>{related.excerpt}</p></article>)}</div></section>}<footer className="article-end"><span>Thanks for reading.</span><Link className="link" href="/blog">More writing →</Link></footer><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /></article></main><SiteFooter /></>
 }

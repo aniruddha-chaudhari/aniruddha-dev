@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
-import { allProjects } from "@/lib/projects"\nimport { posts } from "@/lib/blog"
+import { allProjects } from "@/lib/projects"
+import { posts } from "@/lib/blog"
 import { projectSlug } from "@/lib/project-slug"
 import { SITE } from "@/lib/site"
 

@@ -34,7 +34,7 @@ function ThemeToggle() {
   )
 }
 
-export function SiteHeader({ current }: { current?: "projects" }) {
+export function SiteHeader({ current }: { current?: "projects" | "blog" }) {
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {

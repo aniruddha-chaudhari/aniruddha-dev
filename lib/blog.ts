@@ -1,5 +1,6 @@
 export type BlogBlock =
   | { type: "p" | "h2" | "h3"; text: string }
+  | { type: "section" | "subsection"; id: string; title: string }
   | { type: "image"; src: string; alt: string; caption?: string; width?: number; height?: number }
   | { type: "video"; src: string; title: string; caption?: string }
   | { type: "html"; html: string; caption?: string }

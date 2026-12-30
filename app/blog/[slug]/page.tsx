@@ -31,6 +31,19 @@ function safeUrl(value: string) {
   } catch { return null }
 }
 
+function cloudinaryImageUrl(src: string, width: number) {
+  try {
+    const url = new URL(src)
+    if (url.hostname !== "res.cloudinary.com") return src
+    const marker = "/image/upload/"
+    const index = url.pathname.indexOf(marker)
+    if (index < 0) return src
+    const before = url.pathname.slice(0, index + marker.length)
+    const after = url.pathname.slice(index + marker.length)
+    url.pathname = `${before}f_auto,q_auto,c_limit,w_${Math.max(320, Math.min(width, 2400))}/${after}`
+    return url.toString()
+  } catch { return src }
+}
 function TrustedHtml({ html }: { html: string }) {
   // Article snippets are trusted repository-authored content, not user submissions.
   // This permits authored style blocks and inline SVG; never paste untrusted HTML or scripts.
@@ -69,7 +82,7 @@ function ContentBlock({ block }: { block: BlogBlock }) {
     case "p": return <p>{block.text}</p>
     case "h2": return <h2>{block.text}</h2>
     case "h3": return <h3>{block.text}</h3>
-    case "image": { const src = safeUrl(block.src); return src ? <figure className="blog-figure"><img src={src} alt={block.alt} width={block.width || 1200} height={block.height || 800} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null }
+    case "image": { const src = safeUrl(block.src); return src ? <figure className="blog-figure"><img src={cloudinaryImageUrl(src, block.width || 1200)} alt={block.alt} width={block.width || 1200} height={block.height || 800} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null }
     case "video": return <VideoEmbed block={block} />
     case "html": return <figure className="blog-figure"><TrustedHtml html={block.html} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
     case "diagram": return <Diagram block={block} />

@@ -17,8 +17,8 @@ export type BlogPost = {
   content: BlogBlock[]
 }
 
-// Add posts here. Media files belong in /public/images/blog/.
-// HTML is limited to a small sanitised allowlist; scripts and event handlers are never executed.
+// Add posts here. Store images and videos in Cloudinary, then paste their secure delivery URLs below.
+// HTML blocks are trusted repository-authored snippets and may contain scoped CSS and inline SVG. Do not paste untrusted HTML or JavaScript.
 export const posts: BlogPost[] = [
   {
     slug: "building-with-constraints",
@@ -84,14 +84,14 @@ export const posts: BlogPost[] = [
     date: "2026-12-20",
     category: "Engineering",
     readingTime: "3 min read",
-    excerpt: "A sample post showing how photographs, video, flow diagrams, isometric visuals, and small motion graphics can live inside an article.",
+    excerpt: "A sample post showing how Cloudinary media and custom HTML/CSS/SVG diagrams can live inside an article.",
     tags: ["Visual explanation", "Diagrams"],
     content: [
       { type: "p", text: "Technical writing often needs more than paragraphs. A screenshot can make a UI state concrete, a short clip can show an interaction, and a diagram can explain a system boundary at a glance." },
       { type: "diagram", variant: "flow", title: "A request through the app", nodes: [{ id: "client", label: "Client", detail: "User interaction" }, { id: "api", label: "API", detail: "Validate request" }, { id: "service", label: "Service", detail: "Apply domain rules" }, { id: "data", label: "Data", detail: "Persist result" }], caption: "A deliberately simple flow diagram rendered with the site's theme." },
       { type: "diagram", variant: "isometric", title: "An isometric system map", nodes: [{ id: "ui", label: "Interface", detail: "Presentation layer" }, { id: "logic", label: "Application", detail: "Business logic" }, { id: "store", label: "Storage", detail: "Persistent data" }], caption: "Isometric cards reuse the portfolio's monochrome visual language." },
       { type: "svg", title: "Animated signal", viewBox: "0 0 640 150", markup: "<path d='M0 75 H640' class='signal-track'/><path d='M0 75 L70 75 L105 28 L145 122 L185 75 L270 75 L305 45 L345 105 L385 75 L640 75' class='signal-wave'/>", caption: "A small motion accent can be defined as trusted SVG markup and animated by CSS." },
-      { type: "p", text: "For actual articles, add image assets under public/images/blog and reference them by their site path. Video blocks accept YouTube, Vimeo, or direct MP4 URLs. HTML snippets are sanitised before rendering; use the diagram and SVG blocks for richer visuals." }
+      { type: "p", text: "For actual articles, upload images and videos to Cloudinary and paste their secure delivery URLs into image and video blocks. Video blocks use native browser playback for Cloudinary MP4/WebM assets. HTML blocks accept trusted repository-authored HTML, scoped CSS, and inline SVG." }
     ]
   }
 ]

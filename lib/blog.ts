@@ -26,3 +26,18 @@ export const blogCategories = ["All", ...Array.from(new Set(posts.map((post) => 
 export function formatPostDate(date: string) {
   return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(date + "T00:00:00Z"))
 }
+
+// Rank related articles by shared tags, then category; omit unrelated posts.
+export function getRelatedPosts(current: BlogPost, limit = 3): BlogPost[] {
+  return posts
+    .filter((post) => post.slug !== current.slug)
+    .map((post) => ({
+      post,
+      score: post.tags.filter((tag) => current.tags.some((currentTag) => currentTag.toLowerCase() === tag.toLowerCase())).length
+        + (post.category.toLowerCase() === current.category.toLowerCase() ? 1 : 0),
+    }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date))
+    .slice(0, limit)
+    .map(({ post }) => post)
+}

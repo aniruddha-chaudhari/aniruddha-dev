@@ -63,11 +63,7 @@ function SafeHtml({ html }: { html: string }) {
 
 function Diagram({ block }: { block: Extract<BlogBlock, { type: "diagram" }> }) {
   if (block.variant === "isometric") {
-    return <figure className="blog-figure iso-diagram"><div className="iso-plate"><div className="iso-plate-corners"><span className="iso-plate-corner" data-corner="fig">FIG. {String(block.nodes.length).padStart(2, "0")}</span><span className="iso-plate-corner" data-corner="title">SYSTEM MAP</span><span className="iso-plate-corner" data-corner="hint">ISOMETRIC VIEW</span></div><svg className="iso-svg" viewBox="0 0 640 300" role="img" aria-label={block.title}>{block.nodes.map((node, i) => {
-      const x = 95 + i * (450 / Math.max(1, block.nodes.length - 1))
-      const y = 120 + (i % 2) * 48
-      return <g key={node.id} transform={\`translate(\${x} \${y})\`}><path d="M0 22 65 -15 130 22 65 60Z" className="iso-shade" data-shade="1"/><path d="M0 22 65 60V116L0 78Z" className="iso-shade" data-shade="0"/><path d="m65 60 65-38v56l-65 38Z" className="iso-shade" data-shade="2"/><path d="m0 22 65-37 65 37-65 38Z" className="iso-top"/><path d="M0 22 65 60l65-38M65 60v56" className="iso-line" data-tone="hi"/><text x="65" y="12" textAnchor="middle" className="iso-face-text" data-tone="hi" fontSize="12">{node.label}</text><text x="65" y="137" textAnchor="middle" className="iso-face-text" fontSize="10">{node.detail || ""}</text></g>
-    })}</svg></div>{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
+    return <figure className="blog-figure iso-diagram"><div className="iso-plate"><div className="iso-plate-corners"><span className="iso-plate-corner" data-corner="fig">FIG. {String(block.nodes.length).padStart(2, "0")}</span><span className="iso-plate-corner" data-corner="title">SYSTEM MAP</span><span className="iso-plate-corner" data-corner="hint">ISOMETRIC VIEW</span></div><svg className="iso-svg" viewBox="0 0 640 300" role="img" aria-label={block.title}>{block.nodes.map((node, i) => { const x = 95 + i * (450 / Math.max(1, block.nodes.length - 1)); const y = 120 + (i % 2) * 48; return <g key={node.id} transform={`translate(${x} ${y})`}><path d="M0 22 65 -15 130 22 65 60Z" className="iso-shade" data-shade="1"/><path d="M0 22 65 60V116L0 78Z" className="iso-shade" data-shade="0"/><path d="m65 60 65-38v56l-65 38Z" className="iso-shade" data-shade="2"/><path d="m0 22 65-37 65 37-65 38Z" className="iso-top"/><path d="M0 22 65 60l65-38M65 60v56" className="iso-line" data-tone="hi"/><text x="65" y="12" textAnchor="middle" className="iso-face-text" data-tone="hi" fontSize="12">{node.label}</text><text x="65" y="137" textAnchor="middle" className="iso-face-text" fontSize="10">{node.detail || ""}</text></g> })}</svg></div>{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
   }
   return <figure className="blog-figure flow-figure"><div className="flow-title">{block.title}</div><div className="flow-nodes">{block.nodes.map((node, index) => <div className="flow-step-wrap" key={node.id}><div className="flow-step"><strong>{node.label}</strong>{node.detail && <span>{node.detail}</span>}</div>{index < block.nodes.length - 1 && <span className="flow-arrow" aria-hidden="true">→</span>}</div>)}</div>{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
 }
@@ -75,7 +71,8 @@ function Diagram({ block }: { block: Extract<BlogBlock, { type: "diagram" }> }) 
 function SvgGraphic({ block }: { block: Extract<BlogBlock, { type: "svg" }> }) {
   const allowedClasses = new Set(["signal-track", "signal-wave", "iso-line", "iso-top", "iso-shade"])
   const markup = block.markup.replace(/<(script|foreignObject)\b[\s\S]*?<\/\1\s*>/gi, "").replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/\b(href|xlink:href)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-  return <figure className="blog-figure svg-figure"><div className="svg-stage"><svg viewBox={block.viewBox} role="img" aria-label={block.title} dangerouslySetInnerHTML={{ __html: markup.replace(/\bclass\s*=\s*(["'])(.*?)\1/g, (_m, _q, classes: string) => \`class="\${classes.split(/\s+/).filter((c) => allowedClasses.has(c)).join(" ")}"\`) }} /></div>{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
+  const safeViewBox = /^[-\d.]+\s+[-\d.]+\s+[\d.]+\s+[\d.]+$/.test(block.viewBox) ? block.viewBox : "0 0 640 360"
+  return <figure className="blog-figure svg-figure"><div className="svg-stage"><svg viewBox={safeViewBox} role="img" aria-label={block.title} dangerouslySetInnerHTML={{ __html: markup.replace(/\bclass\s*=\s*(["'])(.*?)\1/g, (_m, _q, classes: string) => `class="${classes.split(/\s+/).filter((c) => allowedClasses.has(c)).join(" ")}"`) }} /></div>{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
 }
 
 function VideoEmbed({ block }: { block: Extract<BlogBlock, { type: "video" }> }) {
@@ -84,13 +81,13 @@ function VideoEmbed({ block }: { block: Extract<BlogBlock, { type: "video" }> })
   let embedSrc: string | null = null
   try {
     const url = new URL(src)
-    if (url.hostname === "youtu.be") embedSrc = \`https://www.youtube-nocookie.com/embed/\${url.pathname.slice(1)}\`
-    if (url.hostname.endsWith("youtube.com") && url.pathname === "/watch") embedSrc = \`https://www.youtube-nocookie.com/embed/\${url.searchParams.get("v") || ""}\`
-    if (url.hostname === "www.youtube.com" && url.pathname.startsWith("/embed/")) embedSrc = src
-    if (url.hostname === "vimeo.com") embedSrc = \`https://player.vimeo.com/video/\${url.pathname.slice(1)}\`
+    if (url.hostname === "youtu.be") embedSrc = `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`
+    if (url.hostname === "youtube.com" || url.hostname === "www.youtube.com") { if (url.pathname === "/watch") embedSrc = `https://www.youtube-nocookie.com/embed/${url.searchParams.get("v") || ""}`; if (url.pathname.startsWith("/embed/")) embedSrc = `https://www.youtube-nocookie.com${url.pathname}` }
+    if (url.hostname === "vimeo.com" && /^\/\d+$/.test(url.pathname)) embedSrc = `https://player.vimeo.com/video/${url.pathname.slice(1)}`
     if (url.hostname === "player.vimeo.com" && url.pathname.startsWith("/video/")) embedSrc = src
   } catch {}
-  return <figure className="blog-figure video-figure">{embedSrc ? <div className="video-frame"><iframe src={embedSrc} title={block.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : src.endsWith(".mp4") || src.endsWith(".webm") ? <video controls preload="metadata" playsInline src={src}>{block.title}</video> : null}{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
+  const isVideo = /\.(mp4|webm)(?:$|\?)/i.test(src)
+  return <figure className="blog-figure video-figure">{embedSrc ? <div className="video-frame"><iframe src={embedSrc} title={block.title} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : isVideo ? <video controls preload="metadata" playsInline src={src}>{block.title}</video> : null}{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
 }
 
 function ContentBlock({ block }: { block: BlogBlock }) {
@@ -98,10 +95,7 @@ function ContentBlock({ block }: { block: BlogBlock }) {
     case "p": return <p>{block.text}</p>
     case "h2": return <h2>{block.text}</h2>
     case "h3": return <h3>{block.text}</h3>
-    case "image": {
-      const src = safeUrl(block.src)
-      return src ? <figure className="blog-figure"><img src={src} alt={block.alt} width={block.width || 1200} height={block.height || 800} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null
-    }
+    case "image": { const src = safeUrl(block.src); return src ? <figure className="blog-figure"><img src={src} alt={block.alt} width={block.width || 1200} height={block.height || 800} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null }
     case "video": return <VideoEmbed block={block} />
     case "html": return <figure className="blog-figure"><SafeHtml html={block.html} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
     case "diagram": return <Diagram block={block} />

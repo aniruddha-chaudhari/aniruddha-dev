@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 
-type Heading = { id: string; title: string; level: 2 | 3 }
+type OutlineItem = { id: string; title: string; level: 2 | 3 }
 
-export function BlogReadingLayout({ headings, children }: { headings: Heading[]; children: ReactNode }) {
+export function BlogReadingLayout({ headings, children }: { headings: OutlineItem[]; children: ReactNode }) {
   const [activeId, setActiveId] = useState(headings[0]?.id ?? "")
   const [visited, setVisited] = useState<string[]>([])
 

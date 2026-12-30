@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
+import { BlogReadingLayout } from "@/components/blog-reading-layout"
 import { formatPostDate, posts, type BlogBlock } from "@/lib/blog"
 import { SITE } from "@/lib/site"
 
@@ -77,11 +78,11 @@ function VideoEmbed({ block }: { block: Extract<BlogBlock, { type: "video" }> })
     {block.caption && <figcaption>{block.caption}</figcaption>}
   </figure>
 }
-function ContentBlock({ block }: { block: BlogBlock }) {
+function ContentBlock({ block, headingId }: { block: BlogBlock; headingId?: string }) {
   switch (block.type) {
     case "p": return <p>{block.text}</p>
-    case "h2": return <h2>{block.text}</h2>
-    case "h3": return <h3>{block.text}</h3>
+    case "h2": return <h2 id={headingId}>{block.text}</h2>
+    case "h3": return <h3 id={headingId}>{block.text}</h3>
     case "image": { const src = safeUrl(block.src); return src ? <figure className="blog-figure"><img src={cloudinaryImageUrl(src, block.width || 1200)} alt={block.alt} width={block.width || 1200} height={block.height || 800} loading="lazy" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure> : null }
     case "video": return <VideoEmbed block={block} />
     case "html": return <figure className="blog-figure"><TrustedHtml html={block.html} />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
@@ -100,5 +101,5 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
     dateModified: new Date(post.date + "T00:00:00Z").toISOString(), mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
     author: { "@type": "Person", name: SITE.name, url: SITE.url }, publisher: { "@type": "Person", name: SITE.name }, keywords: post.tags,
   }
-  return <><SiteHeader current="blog" /><main id="top"><article className="article"><Link className="back" href="/blog">← All writing</Link><header className="article-head"><div className="blog-meta"><span>{post.category}</span><span>·</span><time dateTime={post.date}>{formatPostDate(post.date)}</time><span>·</span><span>{post.readingTime}</span></div><h1>{post.title}</h1><p className="article-deck">{post.excerpt}</p><ul className="blog-tags">{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></header><div className="article-body">{post.content.map((block, index) => <ContentBlock key={index} block={block} />)}</div><footer className="article-end"><span>Thanks for reading.</span><Link className="link" href="/blog">More writing →</Link></footer><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /></article></main><SiteFooter /></>
+  return <><SiteHeader current="blog" /><main id="top"><article className="article"><Link className="back" href="/blog">← All writing</Link><header className="article-head"><div className="blog-meta"><span>{post.category}</span><span>·</span><time dateTime={post.date}>{formatPostDate(post.date)}</time><span>·</span><span>{post.readingTime}</span></div><h1>{post.title}</h1><p className="article-deck">{post.excerpt}</p><ul className="blog-tags">{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></header><BlogReadingLayout headings={post.content.flatMap((block, index) => block.type === "h2" || block.type === "h3" ? [{ id: `section-${index}`, title: block.text, level: block.type === "h2" ? 2 as const : 3 as const }] : [])}>{post.content.map((block, index) => <ContentBlock key={index} block={block} headingId={block.type === "h2" || block.type === "h3" ? `section-${index}` : undefined} />)}</BlogReadingLayout><footer className="article-end"><span>Thanks for reading.</span><Link className="link" href="/blog">More writing →</Link></footer><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /></article></main><SiteFooter /></>
 }

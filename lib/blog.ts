@@ -14,6 +14,7 @@ export type BlogPost = {
   category: string
   readingTime: string
   excerpt: string
+  coverImage?: { src: string; alt: string; width?: number; height?: number }
   tags: string[]
   content: BlogBlock[]
 }

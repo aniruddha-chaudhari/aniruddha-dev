@@ -506,3 +506,8 @@ h1,h2,h3{color:var(--anatomy-strong);font-weight:500;margin:0;text-wrap:balance}
 
 /* Related articles */
 .related-posts{display:grid;gap:16px;padding:24px 0 8px;border-top:1px solid var(--rule)}.related-post-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.related-post{display:grid;align-content:start;gap:9px;padding:14px;background:var(--btn);box-shadow:0 0 0 1px var(--rule)}.related-post h3{font-size:16px;line-height:1.4;letter-spacing:-.015em}.related-post h3 a{color:var(--anatomy-strong);text-decoration:none}.related-post h3 a:hover{text-decoration:underline;text-underline-offset:3px}.related-post p{margin:0;color:var(--anatomy-text);font-size:13px;line-height:1.55}
+
+
+/* Article hero cover */
+.article-cover{width:100%;margin:0;overflow:hidden;aspect-ratio:16/9;background:var(--anatomy-card);box-shadow:0 0 0 1px var(--rule)}.article-cover img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:560px){.article-cover{aspect-ratio:16/10}}

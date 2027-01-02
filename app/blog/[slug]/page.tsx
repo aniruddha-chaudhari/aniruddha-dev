@@ -15,11 +15,18 @@ export function generateStaticParams() { return posts.map((post) => ({ slug: pos
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const post = findPost((await params).slug)
   if (!post) return { title: "Post Not Found", robots: { index: false, follow: false } }
+  const socialImage = post.coverImage?.type === "image"
+    ? post.coverImage.src
+    : post.coverImage?.type === "video"
+      ? post.coverImage.poster
+      : post.coverImage?.type === "html"
+        ? post.coverImage.fallbackImage
+        : undefined
   return {
     title: post.title, description: post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { title: post.title, description: post.excerpt, url: `/blog/${post.slug}`, type: "article", publishedTime: new Date(post.date + "T00:00:00Z").toISOString(), authors: [SITE.name], tags: post.tags, images: post.coverImage ? [{ url: post.coverImage.src, alt: post.coverImage.alt }] : undefined },
-    twitter: { card: post.coverImage ? "summary_large_image" : "summary", title: post.title, description: post.excerpt, images: post.coverImage ? [post.coverImage.src] : undefined },
+    openGraph: { title: post.title, description: post.excerpt, url: `/blog/${post.slug}`, type: "article", publishedTime: new Date(post.date + "T00:00:00Z").toISOString(), authors: [SITE.name], tags: post.tags, images: socialImage ? [{ url: socialImage, alt: post.coverImage?.alt }] : undefined },
+    twitter: { card: socialImage ? "summary_large_image" : "summary", title: post.title, description: post.excerpt, images: socialImage ? [socialImage] : undefined },
   }
 }
 
@@ -104,5 +111,18 @@ export default async function BlogPostPage({ params }: { params: Promise<Params>
     dateModified: new Date(post.date + "T00:00:00Z").toISOString(), mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
     author: { "@type": "Person", name: SITE.name, url: SITE.url }, publisher: { "@type": "Person", name: SITE.name }, keywords: post.tags,
   }
-  return <><SiteHeader current="blog" /><main id="top"><article className="article"><Link className="back" href="/blog">← All writing</Link>{post.coverImage && (() => { const src = safeUrl(post.coverImage.src); return src ? <figure className="article-cover"><img src={cloudinaryImageUrl(src, post.coverImage.width || 1800)} alt={post.coverImage.alt} width={post.coverImage.width || 1800} height={post.coverImage.height || 1013} fetchPriority="high" /></figure> : null })()}<header className="article-head"><div className="blog-meta"><span>{post.category}</span><span>·</span><time dateTime={post.date}>{formatPostDate(post.date)}</time><span>·</span><span>{post.readingTime}</span></div><h1>{post.title}</h1><p className="article-deck">{post.excerpt}</p><ul className="blog-tags">{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></header><BlogReadingLayout headings={post.content.flatMap((block) => block.type === "section" || block.type === "subsection" ? [{ id: block.id, title: block.title, level: block.type === "section" ? 2 as const : 3 as const }] : [])}>{post.content.map((block, index) => <ContentBlock key={index} block={block} />)}</BlogReadingLayout>{relatedPosts.length > 0 && <section className="related-posts" aria-labelledby="related-posts-title"><div className="block-head"><h2 id="related-posts-title">Related writing</h2><span className="count">{relatedPosts.length} ARTICLES</span></div><div className="related-post-list">{relatedPosts.map((related) => <article className="related-post" key={related.slug}><div className="blog-meta"><span>{related.category}</span><span>·</span><time dateTime={related.date}>{formatPostDate(related.date)}</time><span>·</span><span>{related.readingTime}</span></div><h3><Link href={`/blog/${related.slug}`}>{related.title}</Link></h3><p>{related.excerpt}</p></article>)}</div></section>}<footer className="article-end"><span>Thanks for reading.</span><Link className="link" href="/blog">More writing →</Link></footer><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /></article></main><SiteFooter /></>
+  return <><SiteHeader current="blog" /><main id="top"><article className="article"><Link className="back" href="/blog">← All writing</Link>{post.coverImage && (() => {
+      const cover = post.coverImage
+      if (cover.type === "html") return <figure className="article-cover article-cover-html" aria-label={cover.alt}><TrustedHtml html={cover.html} /></figure>
+      const src = safeUrl(cover.src)
+      if (!src) return null
+      if (cover.type === "video") {
+        const poster = cover.poster ? safeUrl(cover.poster) : null
+        return <figure className="article-cover article-cover-video" data-has-poster={poster ? "true" : undefined}>
+          {poster && <img className="article-cover-poster" src={cloudinaryImageUrl(poster, cover.width || 1800)} alt="" aria-hidden="true" />}
+          <video src={src} poster={poster ? cloudinaryImageUrl(poster, cover.width || 1800) : undefined} autoPlay muted loop playsInline preload="metadata" aria-label={cover.alt} />
+        </figure>
+      }
+      return <figure className="article-cover"><img src={cloudinaryImageUrl(src, cover.width || 1800)} alt={cover.alt} width={cover.width || 1800} height={cover.height || 1013} fetchPriority="high" /></figure>
+    })()}<header className="article-head"><div className="blog-meta"><span>{post.category}</span><span>·</span><time dateTime={post.date}>{formatPostDate(post.date)}</time><span>·</span><span>{post.readingTime}</span></div><h1>{post.title}</h1><p className="article-deck">{post.excerpt}</p><ul className="blog-tags">{post.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul></header><BlogReadingLayout headings={post.content.flatMap((block) => block.type === "section" || block.type === "subsection" ? [{ id: block.id, title: block.title, level: block.type === "section" ? 2 as const : 3 as const }] : [])}>{post.content.map((block, index) => <ContentBlock key={index} block={block} />)}</BlogReadingLayout>{relatedPosts.length > 0 && <section className="related-posts" aria-labelledby="related-posts-title"><div className="block-head"><h2 id="related-posts-title">Related writing</h2><span className="count">{relatedPosts.length} ARTICLES</span></div><div className="related-post-list">{relatedPosts.map((related) => <article className="related-post" key={related.slug}><div className="blog-meta"><span>{related.category}</span><span>·</span><time dateTime={related.date}>{formatPostDate(related.date)}</time><span>·</span><span>{related.readingTime}</span></div><h3><Link href={`/blog/${related.slug}`}>{related.title}</Link></h3><p>{related.excerpt}</p></article>)}</div></section>}<footer className="article-end"><span>Thanks for reading.</span><Link className="link" href="/blog">More writing →</Link></footer><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /></article></main><SiteFooter /></>
 }

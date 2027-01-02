@@ -70,7 +70,7 @@ export const posts: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Imagine a hypothetical scenario where frontier labs actually followed Dario Amodei's "Pace the Frontier" argument and decided to cap or stop all model progress at the current level.",
+        text: "Imagine a hypothetical scenario where frontier labs actually followed Dario Amodei's \"Pace the Frontier\" argument and decided to cap or stop all model progress at the current level.",
       },
       {
         type: "p",

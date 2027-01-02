@@ -14,7 +14,10 @@ export type BlogPost = {
   category: string
   readingTime: string
   excerpt: string
-  coverImage?: { src: string; alt: string; width?: number; height?: number }
+  coverImage?:
+    | { type: "image"; src: string; alt: string; width?: number; height?: number }
+    | { type: "video"; src: string; alt: string; poster?: string; width?: number; height?: number }
+    | { type: "html"; html: string; alt: string; fallbackImage?: string }
   tags: string[]
   content: BlogBlock[]
 }

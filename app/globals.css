@@ -533,3 +533,10 @@ h1,h2,h3{color:var(--anatomy-strong);font-weight:500;margin:0;text-wrap:balance}
   .toc-marker{flex:none}
   .article-toc-progress{margin:3px 0 0}
 }
+
+
+/* Blog list cover previews */
+.post-cover{width:100%;max-width:520px;aspect-ratio:16/9;margin:0 0 16px;overflow:hidden;background:#000}
+.post-cover>div,.post-cover img{display:block;width:100%;height:100%}
+.post-cover img{object-fit:cover}
+.post-cover .html-embed{width:100%;height:100%}

@@ -35,56 +35,30 @@ export const posts: BlogPost[] = [
       "The financing behind today's AI boom may be unsustainable, but the demand for cheaper intelligence, automation, creative tools, and personal assistants is real—and likely to keep growing.",
     coverImage: {
       type: "html",
-      alt: "Monochrome pixel-art illustration of AI, spinning dollar coins, and a Silicon Valley skyline",
-      html: String.raw`<div class="ai-bubble-cover" role="img" aria-label="AI intelligence, money, and technology companies in a retro monochrome pixel-art scene">
+      alt: "White AI lettering above a minimal white city skyline on a black background",
+      html: String.raw`<div class="ai-bubble-cover" role="img" aria-label="The letters AI above a minimal white city skyline on a black background">
   <style>
-    .ai-bubble-cover{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:16/9;overflow:hidden;background:#f7f7f3;color:#080808;border:2px solid #080808;padding:clamp(12px,3vw,30px);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;isolation:isolate}
-    .ai-bubble-cover:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#111 0.7px,transparent .7px);background-size:7px 7px;opacity:.09;pointer-events:none}
-    .ai-bubble-top{position:relative;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
-    .ai-bubble-mark{width:clamp(34px,5vw,58px);aspect-ratio:1;border:3px solid #080808;display:grid;place-items:center;font-size:clamp(18px,3vw,30px);font-weight:900;box-shadow:5px 5px 0 #080808}
-    .ai-bubble-kicker{font-size:clamp(7px,1vw,11px);font-weight:900;letter-spacing:.18em;text-align:center}
-    .ai-bubble-issue{font-size:clamp(7px,1vw,10px);text-align:right;font-weight:800;letter-spacing:.12em}
-    .ai-bubble-middle{position:relative;z-index:1;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;gap:clamp(8px,2vw,22px);margin:auto 0}
-    .ai-bubble-coins{display:flex;justify-content:center;align-items:center;gap:clamp(5px,1vw,12px);perspective:300px}
-    .ai-bubble-coin{width:clamp(30px,5.8vw,68px);aspect-ratio:1;border:3px double #080808;border-radius:50%;display:grid;place-items:center;background:repeating-conic-gradient(#111 0deg 8deg,#f7f7f3 8deg 16deg);animation:ai-coin-spin 2.4s linear infinite;box-shadow:3px 3px 0 #080808}
-    .ai-bubble-coin span{display:grid;place-items:center;width:76%;height:76%;border:2px solid #080808;border-radius:50%;background:#f7f7f3;font-size:clamp(14px,2.6vw,30px);font-weight:900}
-    .ai-bubble-coin:nth-child(2){animation-duration:1.8s;animation-direction:reverse}
-    .ai-bubble-title{text-align:center;font-weight:1000;line-height:.86;letter-spacing:-.07em;font-size:clamp(25px,6.2vw,76px);text-transform:uppercase;text-shadow:2px 2px 0 #f7f7f3,-2px -2px 0 #f7f7f3}
-    .ai-bubble-title small{display:block;font-size:clamp(8px,1.35vw,16px);letter-spacing:.22em;line-height:1.5;margin-top:clamp(7px,1.3vw,14px)}
-    .ai-bubble-rule{height:3px;background:#080808;margin:clamp(8px,1.5vw,16px) 0;position:relative;z-index:1}
-    .ai-bubble-city{height:24%;min-height:38px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(3px,.8vw,9px);position:relative;z-index:1;border-bottom:4px solid #080808}
-    .ai-bubble-building{position:relative;background:#080808;border:2px solid #080808;flex:1;max-width:10%;height:var(--h);display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:clamp(2px,.45vw,5px);padding:clamp(3px,.7vw,8px) 2px 0}
-    .ai-bubble-building i{display:block;width:clamp(3px,.65vw,7px);height:clamp(4px,.75vw,8px);background:#f7f7f3}
-    .ai-bubble-building.light{background:#f7f7f3}
-    .ai-bubble-building.light i{background:#080808}
-    .ai-bubble-footer{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:clamp(7px,1vw,11px);font-weight:900;letter-spacing:.13em}
-    .ai-bubble-stamp{border:2px solid #080808;padding:4px 7px;transform:rotate(-3deg)}
-    @keyframes ai-coin-spin{0%{transform:rotateY(0deg)}100%{transform:rotateY(360deg)}}
-    @media(prefers-reduced-motion:reduce){.ai-bubble-coin{animation:none}}
-    @media(max-width:520px){.ai-bubble-cover{padding:10px}.ai-bubble-middle{grid-template-columns:.7fr 2fr .7fr}.ai-bubble-city{height:20%}.ai-bubble-issue{letter-spacing:0}}
+    .ai-bubble-cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;overflow:hidden;background:#000;color:#fff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;isolation:isolate}
+    .ai-bubble-word{position:relative;z-index:2;font-size:clamp(64px,17vw,190px);font-weight:800;letter-spacing:-.09em;line-height:1;color:#fff}
+    .ai-bubble-city{position:absolute;bottom:0;left:0;right:0;height:27%;display:flex;align-items:flex-end;justify-content:center;gap:clamp(3px,.7vw,9px);padding:0 7%;border-bottom:2px solid #fff}
+    .ai-bubble-building{position:relative;flex:1;max-width:11%;height:var(--h);border:1px solid #fff;border-bottom:0;background:#000;display:grid;grid-template-columns:repeat(2,1fr);align-content:start;gap:clamp(3px,.65vw,8px);padding:clamp(5px,1vw,12px) clamp(3px,.6vw,7px) 0}
+    .ai-bubble-building i{display:block;height:clamp(3px,.55vw,7px);background:#fff;opacity:.9}
+    .ai-bubble-building:nth-child(3n) i{opacity:.45}
+    .ai-bubble-building:nth-child(2n) i:nth-child(odd){visibility:hidden}
+    @media(max-width:520px){.ai-bubble-city{height:23%;padding:0 4%}.ai-bubble-building{gap:3px;padding-top:5px}}
   </style>
-  <div class="ai-bubble-top">
-    <div class="ai-bubble-mark" aria-hidden="true">✳</div>
-    <div class="ai-bubble-kicker">THE NEXT COMPUTING ERA</div>
-    <div class="ai-bubble-issue">VOL. 01 / 2027</div>
-  </div>
-  <div class="ai-bubble-middle">
-    <div class="ai-bubble-coins" aria-hidden="true"><div class="ai-bubble-coin"><span>$</span></div></div>
-    <div class="ai-bubble-title">AI DEMAND<small>THE BUBBLE MAY BURST. THE DEMAND WON'T.</small></div>
-    <div class="ai-bubble-coins" aria-hidden="true"><div class="ai-bubble-coin"><span>$</span></div><div class="ai-bubble-coin"><span>$</span></div></div>
-  </div>
-  <div class="ai-bubble-rule"></div>
+  <div class="ai-bubble-word">AI</div>
   <div class="ai-bubble-city" aria-hidden="true">
-    <div class="ai-bubble-building light" style="--h:48%"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ai-bubble-building" style="--h:78%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ai-bubble-building light" style="--h:62%"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ai-bubble-building" style="--h:94%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ai-bubble-building light" style="--h:55%"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ai-bubble-building" style="--h:72%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ai-bubble-building light" style="--h:43%"><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:42%"><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:68%"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:53%"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:88%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:61%"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:76%"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:46%"><i></i><i></i><i></i><i></i></div>
+    <div class="ai-bubble-building" style="--h:58%"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
-  <div class="ai-bubble-footer"><span>INTELLIGENCE → AUTOMATION → GROWTH</span><span class="ai-bubble-stamp">CODE / CAPITAL / COMPANIES</span></div>
-</div>`,
+</div>`
     },
     tags: ["AI", "Technology", "Business", "Compute", "Automation"],
     content: [
